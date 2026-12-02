@@ -1,18 +1,61 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
-import * as SplashScreen from 'expo-splash-screen';
-import { useColorScheme } from 'react-native';
+import { Stack } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 
-import { AnimatedSplashOverlay } from '@/components/animated-icon';
-import AppTabs from '@/components/app-tabs';
+import {
+    AuthProvider,
+    useAuth,
+} from '../contexts/AuthContext';
 
-SplashScreen.preventAutoHideAsync();
+import { Colors } from '../constants/colors';
 
-export default function TabLayout() {
-  const colorScheme = useColorScheme();
-  return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <AnimatedSplashOverlay />
-      <AppTabs />
-    </ThemeProvider>
-  );
+function RootNavigator() {
+
+  const { autenticado, carregando } = useAuth();
+
+    return (
+
+        <Stack
+            screenOptions={{
+                headerShown: false,
+
+                contentStyle: {
+                    backgroundColor: Colors.background,
+                },
+            }}
+        >
+
+            <Stack.Screen name="index" />
+
+            <Stack.Protected
+                guard={!carregando && !autenticado}
+            >
+
+                <Stack.Screen name="(auth)" />
+
+            </Stack.Protected>
+
+            <Stack.Protected
+                guard={!carregando && autenticado}
+            >
+
+                <Stack.Screen name="(app)" />
+
+            </Stack.Protected>
+
+        </Stack>
+    );
+}
+
+export default function RootLayout() {
+
+    return (
+
+        <AuthProvider>
+
+            <StatusBar style="dark" />
+
+            <RootNavigator />
+
+        </AuthProvider>
+    );
 }
